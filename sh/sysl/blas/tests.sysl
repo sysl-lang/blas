@@ -190,7 +190,7 @@ gemv_multiplies_by_a_matrix()
     var a = a23()
     var x = [1.0, 1.0, 1.0]
     var y = [0.0, 0.0]
-    val m = MatrixView.of(a.view(), 2, 3).unwrap()
+    val m = MatrixView.of(a.view_mut(), 2, 3).unwrap()
 
     gemv(NoTrans, 1.0, m, dense(x[..]), 0.0, dense(y[..])).unwrap()
     assert(y[0] == 9.0 && y[1] == 12.0, s"A·1: got ${y[0]}, ${y[1]}")
@@ -200,7 +200,7 @@ gemv_transposed_and_with_alpha_and_beta()
     var a = a23()
     var x = [1.0, 1.0]
     var y = [1.0, 1.0, 1.0]
-    val m = MatrixView.of(a.view(), 2, 3).unwrap()
+    val m = MatrixView.of(a.view_mut(), 2, 3).unwrap()
 
     // Aᵀ·1 = (3, 7, 11); 2·that + 3·1.
     gemv(Trans, 2.0, m, dense(x[..]), 3.0, dense(y[..])).unwrap()
@@ -211,7 +211,7 @@ gemv_with_strided_vectors()
     var a = a23()
     var x = [1.0, 0.0, 2.0, 0.0, 3.0]
     var y = [0.0, 50.0, 0.0]
-    val m = MatrixView.of(a.view(), 2, 3).unwrap()
+    val m = MatrixView.of(a.view_mut(), 2, 3).unwrap()
 
     // x at 2 is (1, 2, 3); y at -2 writes element 0 to y[2]. A·x = (22, 28).
     gemv(NoTrans, 1.0, m, VectorView.strided(x[..], 3, 2).unwrap(), 0.0, VectorView.strided(y[..], 2, -2).unwrap()).unwrap()
@@ -237,7 +237,7 @@ gemv_conj_trans_of_a_real_matrix_is_its_transpose()
     var a = a23()
     var x = [1.0, 1.0]
     var y = [0.0, 0.0, 0.0]
-    val m = MatrixView.of(a.view(), 2, 3).unwrap()
+    val m = MatrixView.of(a.view_mut(), 2, 3).unwrap()
 
     gemv(ConjTrans, 1.0, m, dense(x[..]), 0.0, dense(y[..])).unwrap()
     assert(y[0] == 3.0 && y[1] == 7.0 && y[2] == 11.0, "Aᴴ = Aᵀ for a real A")
@@ -249,7 +249,7 @@ gemv_refuses_mismatched_shapes()
     var x3 = [1.0, 1.0, 1.0]
     var y2 = [0.0, 0.0]
     var y3 = [0.0, 0.0, 0.0]
-    val m = MatrixView.of(a.view(), 2, 3).unwrap()
+    val m = MatrixView.of(a.view_mut(), 2, 3).unwrap()
 
     assert(fails_with(gemv(NoTrans, 1.0, m, dense(x2[..]), 0.0, dense(y2[..])), ShapeMismatch), "x has 2, A has 3 columns")
     assert(fails_with(gemv(NoTrans, 1.0, m, dense(x3[..]), 0.0, dense(y3[..])), ShapeMismatch), "y has 3, A has 2 rows")
@@ -263,12 +263,12 @@ gemv_against_numpy()
     var y = reals(9, _ -> 0.0)
     val want = [2.125, -1.125, 0.5, -1.9375, 0.5, -1.9375, 0.5, -1.9375, 1.3125]
 
-    gemv(NoTrans, 1.0, MatrixView.of(a.view(), 9, 7).unwrap(), dense(x.view()), 0.0, dense(y.view())).unwrap()
+    gemv(NoTrans, 1.0, MatrixView.of(a.view_mut(), 9, 7).unwrap(), dense(x.view_mut()), 0.0, dense(y.view_mut())).unwrap()
 
     for i in 0..<9
         assert_eq(y[i], want[i], s"row $i")
 
-    assert(near(nrm2(MatrixView.of(a.view(), 9, 7).unwrap().col(0)), 1.3693063937629153), "nrm2 of column 0")
+    assert(near(nrm2(MatrixView.of(a.view_mut(), 9, 7).unwrap().col(0)), 1.3693063937629153), "nrm2 of column 0")
 
 // -- gemm --------------------------------------------------------------------------------------------
 
@@ -279,7 +279,7 @@ gemm_multiplies_two_matrices()
     var cm = reals(4, _ -> 0.0)
 
     // [[1,3,5],[2,4,6]] · [[1,4],[2,5],[3,6]] = [[22, 49], [28, 64]]
-    gemm(NoTrans, NoTrans, 1.0, MatrixView.of(a.view(), 2, 3).unwrap(), MatrixView.of(b.view(), 3, 2).unwrap(), 0.0, MatrixView.of(cm.view(), 2, 2).unwrap()).unwrap()
+    gemm(NoTrans, NoTrans, 1.0, MatrixView.of(a.view_mut(), 2, 3).unwrap(), MatrixView.of(b.view_mut(), 3, 2).unwrap(), 0.0, MatrixView.of(cm.view_mut(), 2, 2).unwrap()).unwrap()
     assert(cm[0] == 22.0 && cm[1] == 28.0 && cm[2] == 49.0 && cm[3] == 64.0, s"got ${cm[0]} ${cm[1]} ${cm[2]} ${cm[3]}")
 
 @test
@@ -288,7 +288,7 @@ gemm_with_alpha_and_beta()
     var b = reals(6, i -> real(i + 1))
     var cm = reals(4, _ -> 1.0)
 
-    gemm(NoTrans, NoTrans, 0.5, MatrixView.of(a.view(), 2, 3).unwrap(), MatrixView.of(b.view(), 3, 2).unwrap(), -2.0, MatrixView.of(cm.view(), 2, 2).unwrap()).unwrap()
+    gemm(NoTrans, NoTrans, 0.5, MatrixView.of(a.view_mut(), 2, 3).unwrap(), MatrixView.of(b.view_mut(), 3, 2).unwrap(), -2.0, MatrixView.of(cm.view_mut(), 2, 2).unwrap()).unwrap()
     assert(cm[0] == 9.0 && cm[1] == 12.0 && cm[2] == 22.5 && cm[3] == 30.0, s"got ${cm[0]} ${cm[1]} ${cm[2]} ${cm[3]}")
 
 @test
@@ -297,12 +297,12 @@ a_times_the_identity_is_a()
     var id = reals(16, k -> if k % 5 == 0 then 1.0 else 0.0)
     var left = reals(9, k -> if k % 4 == 0 then 1.0 else 0.0)
     var cm = reals(12, _ -> 0.0)
-    val m = MatrixView.of(a.view(), 3, 4).unwrap()
+    val m = MatrixView.of(a.view_mut(), 3, 4).unwrap()
 
-    gemm(NoTrans, NoTrans, 1.0, m, MatrixView.of(id.view(), 4, 4).unwrap(), 0.0, MatrixView.of(cm.view(), 3, 4).unwrap()).unwrap()
+    gemm(NoTrans, NoTrans, 1.0, m, MatrixView.of(id.view_mut(), 4, 4).unwrap(), 0.0, MatrixView.of(cm.view_mut(), 3, 4).unwrap()).unwrap()
     for k in 0..<12 do assert_eq(cm[k], a[k], s"A·I element $k")
 
-    gemm(NoTrans, NoTrans, 1.0, MatrixView.of(left.view(), 3, 3).unwrap(), m, 0.0, MatrixView.of(cm.view(), 3, 4).unwrap()).unwrap()
+    gemm(NoTrans, NoTrans, 1.0, MatrixView.of(left.view_mut(), 3, 3).unwrap(), m, 0.0, MatrixView.of(cm.view_mut(), 3, 4).unwrap()).unwrap()
     for k in 0..<12 do assert_eq(cm[k], a[k], s"I·A element $k")
 
 // Every pair of flags against one product, each side computed by a different call: (AB)ᵀ = BᵀAᵀ,
@@ -317,21 +317,21 @@ every_transpose_flag_pair_agrees_with_the_plain_product()
     var got = reals(6, _ -> 0.0)
     var gotT = reals(6, _ -> 0.0)
 
-    gemm(NoTrans, NoTrans, 1.0, MatrixView.of(a.view(), 3, 4).unwrap(), MatrixView.of(b.view(), 4, 2).unwrap(), 0.0, MatrixView.of(want.view(), 3, 2).unwrap()).unwrap()
+    gemm(NoTrans, NoTrans, 1.0, MatrixView.of(a.view_mut(), 3, 4).unwrap(), MatrixView.of(b.view_mut(), 4, 2).unwrap(), 0.0, MatrixView.of(want.view_mut(), 3, 2).unwrap()).unwrap()
 
     for (oa, sa) in [(NoTrans, 0), (Trans, 1), (ConjTrans, 1)]
         for (ob, sb) in [(NoTrans, 0), (Trans, 1), (ConjTrans, 1)]
-            val va = if sa == 0 then MatrixView.of(a.view(), 3, 4).unwrap() else MatrixView.of(at.view(), 4, 3).unwrap()
-            val vb = if sb == 0 then MatrixView.of(b.view(), 4, 2).unwrap() else MatrixView.of(bt.view(), 2, 4).unwrap()
+            val va = if sa == 0 then MatrixView.of(a.view_mut(), 3, 4).unwrap() else MatrixView.of(at.view_mut(), 4, 3).unwrap()
+            val vb = if sb == 0 then MatrixView.of(b.view_mut(), 4, 2).unwrap() else MatrixView.of(bt.view_mut(), 2, 4).unwrap()
 
-            gemm(oa, ob, 1.0, va, vb, 0.0, MatrixView.of(got.view(), 3, 2).unwrap()).unwrap()
+            gemm(oa, ob, 1.0, va, vb, 0.0, MatrixView.of(got.view_mut(), 3, 2).unwrap()).unwrap()
             for k in 0..<6 do assert_eq(got[k], want[k], s"op(A)·op(B) element $k")
 
             // Bᵀ·Aᵀ through the opposite flags, written 2 × 3: the transpose of the product.
             val ra = if sa == 0 then Trans else NoTrans
             val rb = if sb == 0 then Trans else NoTrans
 
-            gemm(rb, ra, 1.0, vb, va, 0.0, MatrixView.of(gotT.view(), 2, 3).unwrap()).unwrap()
+            gemm(rb, ra, 1.0, vb, va, 0.0, MatrixView.of(gotT.view_mut(), 2, 3).unwrap()).unwrap()
             for i in 0..<3
                 for j in 0..<2 do assert_eq(gotT[i * 2 + j], want[j * 3 + i], s"(AB)ᵀ at ($j, $i)")
 
@@ -342,7 +342,7 @@ gemm_against_numpy()
     var cm = reals(72, _ -> 0.0)
     val want = [1.34375, -0.71875, 3.3125, -2.8125, 3.25, -2.875, 3.1875, -1.71875, 0.28125, 0.6875, 1.0, -1.53125, 1.625, -1.3125, 1.84375, -1.09375, -1.1875, -1.28125, -0.5, -1.53125, -0.53125, 1.28125, -0.5625, 1.25, -0.59375, 0.40625, 1.40625, -1.6875, -0.34375, 1.0, -1.71875, 1.25, -1.46875, 1.5, 0.40625, -0.6875, 0.84375, 0.84375, -1.1875, 1.65625, -1.1875, 1.65625, -1.1875, -1.1875, -1.1875, -0.34375, -1.6875, -0.1875, 1.3125, -0.4375, 1.0625, -0.6875, 0.40625, 1.5, -1.53125, -0.5, 1.34375, -1.6875, 1.375, -1.65625, 1.40625, 0.40625, -0.59375, 1.0, 0.6875, -0.84375, 1.6875, -1.0625, 1.46875, -1.28125, -1.1875, -1.09375]
 
-    gemm(NoTrans, NoTrans, 1.0, MatrixView.of(a.view(), 9, 7).unwrap(), MatrixView.of(b.view(), 7, 8).unwrap(), 0.0, MatrixView.of(cm.view(), 9, 8).unwrap()).unwrap()
+    gemm(NoTrans, NoTrans, 1.0, MatrixView.of(a.view_mut(), 9, 7).unwrap(), MatrixView.of(b.view_mut(), 7, 8).unwrap(), 0.0, MatrixView.of(cm.view_mut(), 9, 8).unwrap()).unwrap()
     for k in 0..<72 do assert_eq(cm[k], want[k], s"element $k")
 
 // Integer-valued complex operands; numpy's Aᴴ·B and Aᵀ·B for A 3 × 4 and B 3 × 5.
@@ -359,9 +359,9 @@ complex_gemm_conj_trans_and_trans_against_numpy()
     for _ in 0..<20 do cm.push(Complex.zero())
 
     val one = Complex(1.0, 0.0)
-    val va = MatrixView.of(a.view(), 3, 4).unwrap()
-    val vb = MatrixView.of(b.view(), 3, 5).unwrap()
-    val vc = MatrixView.of(cm.view(), 4, 5).unwrap()
+    val va = MatrixView.of(a.view_mut(), 3, 4).unwrap()
+    val vb = MatrixView.of(b.view_mut(), 3, 5).unwrap()
+    val vc = MatrixView.of(cm.view_mut(), 4, 5).unwrap()
     val herm = [(5, 0), (-6, 7), (0, 5), (-2, -6), (-1, 3), (-6, 0), (1, 5), (5, -4), (-1, 3), (5, -3), (-2, -8), (-2, 5), (5, 0), (2, -4), (-4, -2), (2, 1), (-6, -7), (2, -1), (2, 3), (-1, 3)]
     val plain = [(3, 4), (4, 3), (-2, 1), (0, -2), (-3, 1), (2, 6), (-5, 3), (1, -6), (-3, 1), (1, -5), (8, -2), (-2, 3), (3, 4), (-4, -8), (2, -6), (-4, 5), (2, -9), (-6, 5), (-6, 1), (7, 1)]
 
@@ -385,11 +385,11 @@ gemm_at_f32()
 gemm_refuses_mismatched_shapes()
     var a = a23()
     var cm = reals(9, _ -> 7.0)
-    val m = MatrixView.of(a.view(), 2, 3).unwrap()
+    val m = MatrixView.of(a.view_mut(), 2, 3).unwrap()
 
-    assert(fails_with(gemm(NoTrans, NoTrans, 1.0, m, m, 0.0, MatrixView.of(cm.view(), 2, 3).unwrap()), ShapeMismatch), "2×3 · 2×3")
-    assert(fails_with(gemm(NoTrans, Trans, 1.0, m, m, 0.0, MatrixView.of(cm.view(), 3, 3).unwrap()), ShapeMismatch), "C must be 2×2")
-    assert(fails_with(gemm(Trans, NoTrans, 1.0, m, m, 0.0, MatrixView.of(cm.view(), 2, 2).unwrap()), ShapeMismatch), "Aᵀ·A is 3×3")
+    assert(fails_with(gemm(NoTrans, NoTrans, 1.0, m, m, 0.0, MatrixView.of(cm.view_mut(), 2, 3).unwrap()), ShapeMismatch), "2×3 · 2×3")
+    assert(fails_with(gemm(NoTrans, Trans, 1.0, m, m, 0.0, MatrixView.of(cm.view_mut(), 3, 3).unwrap()), ShapeMismatch), "C must be 2×2")
+    assert(fails_with(gemm(Trans, NoTrans, 1.0, m, m, 0.0, MatrixView.of(cm.view_mut(), 2, 2).unwrap()), ShapeMismatch), "Aᵀ·A is 3×3")
     assert(cm[0] == 7.0, "C untouched")
 
 // The shape nex's compiler gives `x @ conj(transpose(Y))`: `gemm` with `x` as a 1 × k matrix whose
@@ -413,9 +413,10 @@ gemm_with_a_vector_as_one_row()
 gemm_reads_and_writes_sub_blocks_in_place()
     var big = reals(20, k -> real(k))                       // 4 × 5, ld 4
     var out = reals(30, _ -> -1.0)                          // 5 × 6, ld 5
-    val a = MatrixView.of(big.view(), 4, 5).unwrap().block(1, 1, 2, 3).unwrap()    // rows 1–2, cols 1–3
-    val b = MatrixView.of(big.view(), 4, 5).unwrap().block(0, 2, 3, 2).unwrap()    // rows 0–2, cols 2–3
-    val c = MatrixView.of(out.view(), 5, 6).unwrap().block(2, 3, 2, 2).unwrap()
+    val whole = MatrixView.of(big.view_mut(), 4, 5).unwrap()
+    val a = whole.block(1, 1, 2, 3).unwrap()    // rows 1–2, cols 1–3
+    val b = whole.block(0, 2, 3, 2).unwrap()    // rows 0–2, cols 2–3
+    val c = MatrixView.of(out.view_mut(), 5, 6).unwrap().block(2, 3, 2, 2).unwrap()
 
     assert_eq(a.ld, 4, "the block keeps ld")
     assert_eq(a.at(0, 0), 5.0, "big(1, 1)")
@@ -439,7 +440,7 @@ gemm_reads_and_writes_sub_blocks_in_place()
 a_row_is_a_vector_at_the_leading_dimension()
     var a = reals(12, k -> real(k))         // 3 × 4
     var x = [1.0, 1.0, 1.0, 1.0]
-    val m = MatrixView.of(a.view(), 3, 4).unwrap()
+    val m = MatrixView.of(a.view_mut(), 3, 4).unwrap()
 
     // row 1 is (1, 4, 7, 10)
     assert_eq(dot(m.row(1), dense(x[..])).unwrap(), 22.0, "row 1")
@@ -465,7 +466,7 @@ a_view_that_reaches_past_its_storage_is_refused()
 @test
 a_block_past_its_parent_is_refused()
     var xs = reals(12, k -> real(k))
-    val m = MatrixView.of(xs.view(), 3, 4).unwrap()
+    val m = MatrixView.of(xs.view_mut(), 3, 4).unwrap()
 
     assert(fails_with(m.block(2, 0, 2, 1), OutOfStorage), "rows 2–3 of 3")
     assert(fails_with(m.block(0, 3, 1, 2), OutOfStorage), "cols 3–4 of 4")
@@ -491,7 +492,7 @@ private fresh_matrix(rows: usize, cols: usize) -> MatrixView[real]
 
     for k in 0..<rows * cols do xs.push(real(k))
 
-    MatrixView.of(xs.view(), rows, cols).unwrap()
+    MatrixView.of(xs.into_view(), rows, cols).unwrap()
 
 @test
 a_view_keeps_the_storage_it_was_made_from_alive()
@@ -513,13 +514,13 @@ a_view_keeps_the_storage_it_was_made_from_alive()
 a_view_holds_exactly_the_elements_it_spans()
     var xs = reals(20, k -> real(k))
 
-    assert_eq(MatrixView.strided(xs.view(), 2, 3, 4).unwrap().data.len, 10, "(3-1)·4 + 2")
-    assert_eq(MatrixView.of(xs.view(), 0, 3).unwrap().data.len, 0, "an empty matrix spans nothing")
-    assert_eq(VectorView.strided(xs.view(), 4, -3).unwrap().data.len, 10, "(4-1)·3 + 1")
-    assert_eq(VectorView.from_ptr(as_mut_ptr(xs.view()), 3, 2).unwrap().data.len, 5, "from a pointer too")
-    assert_eq(MatrixView.from_ptr(as_mut_ptr(xs.view()), 2, 2, 5).unwrap().data.len, 7, "(2-1)·5 + 2")
+    assert_eq(MatrixView.strided(xs.view_mut(), 2, 3, 4).unwrap().data.len, 10, "(3-1)·4 + 2")
+    assert_eq(MatrixView.of(xs.view_mut(), 0, 3).unwrap().data.len, 0, "an empty matrix spans nothing")
+    assert_eq(VectorView.strided(xs.view_mut(), 4, -3).unwrap().data.len, 10, "(4-1)·3 + 1")
+    assert_eq(VectorView.from_ptr(as_mut_ptr(xs.view_mut()), 3, 2).unwrap().data.len, 5, "from a pointer too")
+    assert_eq(MatrixView.from_ptr(as_mut_ptr(xs.view_mut()), 2, 2, 5).unwrap().data.len, 7, "(2-1)·5 + 2")
 
-    val m = MatrixView.strided(xs.view(), 3, 4, 5).unwrap()
+    val m = MatrixView.strided(xs.view_mut(), 3, 4, 5).unwrap()
     val b = m.block(1, 2, 2, 2).unwrap()
 
     assert_eq(b.data.len, 7, "the block spans (2-1)·5 + 2 of its parent")
@@ -568,12 +569,12 @@ a_view_refuses_in_a_fixed_order()
 gemm_refuses_a_c_of_the_wrong_rows_or_columns()
     var a = a23()
     var cm = reals(9, _ -> 7.0)
-    val m = MatrixView.of(a.view(), 2, 3).unwrap()
+    val m = MatrixView.of(a.view_mut(), 2, 3).unwrap()
 
     // A·Aᵀ is 2 × 2.
-    assert(fails_with(gemm(NoTrans, Trans, 1.0, m, m, 0.0, MatrixView.of(cm.view(), 3, 2).unwrap()), ShapeMismatch), "three rows")
-    assert(fails_with(gemm(NoTrans, Trans, 1.0, m, m, 0.0, MatrixView.of(cm.view(), 2, 3).unwrap()), ShapeMismatch), "three columns")
-    assert(fails_with(gemm(Trans, NoTrans, 1.0, m, m, 0.0, MatrixView.of(cm.view(), 3, 2).unwrap()), ShapeMismatch), "Aᵀ·A has three columns")
+    assert(fails_with(gemm(NoTrans, Trans, 1.0, m, m, 0.0, MatrixView.of(cm.view_mut(), 3, 2).unwrap()), ShapeMismatch), "three rows")
+    assert(fails_with(gemm(NoTrans, Trans, 1.0, m, m, 0.0, MatrixView.of(cm.view_mut(), 2, 3).unwrap()), ShapeMismatch), "three columns")
+    assert(fails_with(gemm(Trans, NoTrans, 1.0, m, m, 0.0, MatrixView.of(cm.view_mut(), 3, 2).unwrap()), ShapeMismatch), "Aᵀ·A has three columns")
     assert(cm[0] == 7.0 && cm[8] == 7.0, "C untouched")
 
 // -- every element type through every routine --------------------------------------------------------
@@ -669,7 +670,7 @@ gemv_reads_a_sub_block_at_its_leading_dimension_with_a_reversed_x()
     var big = reals(20, k -> real(k))                       // 4 × 5, ld 4
     var x = [1.0, 0.0, 2.0, 0.0, 3.0]
     var y = [0.0, 0.0]
-    val a = MatrixView.of(big.view(), 4, 5).unwrap().block(1, 1, 2, 3).unwrap()    // [[5, 9, 13], [6, 10, 14]]
+    val a = MatrixView.of(big.view_mut(), 4, 5).unwrap().block(1, 1, 2, 3).unwrap()    // [[5, 9, 13], [6, 10, 14]]
 
     // x at −2 is (3, 2, 1).
     gemv(NoTrans, 1.0, a, VectorView.strided(x[..], 3, -2).unwrap(), 0.0, dense(y[..])).unwrap()
@@ -679,7 +680,7 @@ gemv_reads_a_sub_block_at_its_leading_dimension_with_a_reversed_x()
 a_column_of_a_strided_matrix_starts_at_the_leading_dimension()
     var xs = reals(20, k -> real(k))
     var ones = [1.0, 1.0, 1.0]
-    val m = MatrixView.strided(xs.view(), 3, 4, 5).unwrap()
+    val m = MatrixView.strided(xs.view_mut(), 3, 4, 5).unwrap()
 
     assert_eq(dot(m.col(2), dense(ones[..])).unwrap(), 10.0 + 11.0 + 12.0, "column 2 is xs[10..<13]")
 
@@ -787,7 +788,7 @@ a_matrix_whose_columns_were_assigned_stops()
     var a = a23()
     var x = [1.0, 1.0, 1.0, 1.0]
     var y = [0.0, 0.0]
-    var m = MatrixView.of(a.view(), 2, 3).unwrap()
+    var m = MatrixView.of(a.view_mut(), 2, 3).unwrap()
 
     m.cols = 4
     print(gemv(NoTrans, 1.0, m, dense(x[..]), 0.0, dense(y[..])).is_ok())
