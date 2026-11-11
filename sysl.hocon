@@ -3,14 +3,14 @@
 // This is the block a consumer writes to reach it:
 //
 //     dependencies {
-//       blas { git = "github.com/sysl-lang/blas", version = "0.1.1" }
+//       blas { git = "github.com/sysl-lang/blas", version = "0.1.2" }
 //     }
 //
 // The coordinate names the package, `blas`; the module a program imports is `sh.sysl.blas`.
 
 package {
   name    = "blas"
-  version = "0.1.1"
+  version = "0.1.2"
 
   // The compiler this was written and tested against.
   sysl = "0.8.2"
