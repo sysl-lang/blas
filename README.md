@@ -17,15 +17,15 @@ main() -> Result[unit, BlasError]
     val m = MatrixView.of(a[..], 2, 3)?
 
     gemm(NoTrans, Trans, 1.0, m, m, 0.0, MatrixView.of(c[..], 2, 2)?)?
-    print(c)                                       // A·Aᵀ: [35, 44, 44, 56]
+    println(c)                                       // A·Aᵀ: [35, 44, 44, 56]
 
     var x = [1.0, 1.0, 1.0]
     var y = [0.0, 0.0]
 
     gemv(NoTrans, 1.0, m, VectorView.of(x[..])?, 0.0, VectorView.of(y[..])?)?
-    print(y)                                       // the row sums: [9, 12]
+    println(y)                                       // the row sums: [9, 12]
 
-    print(dot(m.row(0), VectorView.strided(x[..], 3, -1)?)?)   // 1 + 3 + 5 = 9
+    println(dot(m.row(0), VectorView.strided(x[..], 3, -1)?)?)   // 1 + 3 + 5 = 9
     Ok(())
 ```
 

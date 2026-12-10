@@ -722,7 +722,7 @@ products_over_an_empty_inner_dimension_scale_by_beta()
 // The fields are public, so a view can be written out without a constructor. One that fits its
 // storage works like any other; one that does not stops at the routine's `require`, before BLAS reads
 // past it. A contract's trap prints nothing, so these ask only that the run stopped — and each would
-// otherwise run to its `print`, since nothing else here checks an index.
+// otherwise run to its `println`, since nothing else here checks an index.
 
 @test
 a_view_written_out_that_fits_works()
@@ -738,7 +738,7 @@ a_vector_written_out_past_its_storage_stops()
     var xs = [1.0, 2.0]
     val v = VectorView(xs[..], 5, 1)
 
-    print(dot(v, v).is_ok())
+    println(dot(v, v).is_ok())
 
 // `dot` at increment zero, because BLAS takes it there (it reads one element `n` times), so only the
 // view check can stop it. `scal` and `gemm` below are handed extents past the storage and parameters
@@ -749,14 +749,14 @@ a_vector_written_out_with_increment_zero_stops()
     var xs = [1.0, 2.0]
     val v = VectorView(xs[..], 2, 0)
 
-    print(dot(v, v).is_ok())
+    println(dot(v, v).is_ok())
 
 @test(should_trap)
 scal_of_a_vector_written_out_past_its_storage_stops()
     var xs = [1.0, 2.0, 3.0]
 
     scal(2.0, VectorView(xs[..<2], 3, 1))
-    print(xs[2])
+    println(xs[2])
 
 @test(should_trap)
 gemm_of_a_matrix_written_out_past_its_storage_stops()
@@ -765,7 +765,7 @@ gemm_of_a_matrix_written_out_past_its_storage_stops()
     val short = MatrixView(xs[..<2], 2, 2, 2)
     val good = MatrixView.of(xs[..], 2, 2).unwrap()
 
-    print(gemm(NoTrans, NoTrans, 1.0, good, short, 0.0, MatrixView.of(cm[..], 2, 2).unwrap()).is_ok())
+    println(gemm(NoTrans, NoTrans, 1.0, good, short, 0.0, MatrixView.of(cm[..], 2, 2).unwrap()).is_ok())
 
 @test(should_trap)
 a_vector_whose_length_was_assigned_stops()
@@ -773,7 +773,7 @@ a_vector_whose_length_was_assigned_stops()
     var v = VectorView.of(xs[..]).unwrap()
 
     v.len = 3
-    print(nrm2(v))
+    println(nrm2(v))
 
 @test(should_trap)
 a_matrix_written_out_with_ld_below_rows_stops()
@@ -781,7 +781,7 @@ a_matrix_written_out_with_ld_below_rows_stops()
     var cm = [0.0, 0.0, 0.0, 0.0]
     val bad = MatrixView(xs[..], 2, 2, 1)
 
-    print(gemm(NoTrans, NoTrans, 1.0, bad, bad, 0.0, MatrixView.of(cm[..], 2, 2).unwrap()).is_ok())
+    println(gemm(NoTrans, NoTrans, 1.0, bad, bad, 0.0, MatrixView.of(cm[..], 2, 2).unwrap()).is_ok())
 
 @test(should_trap)
 a_matrix_whose_columns_were_assigned_stops()
@@ -791,4 +791,4 @@ a_matrix_whose_columns_were_assigned_stops()
     var m = MatrixView.of(a.view_mut(), 2, 3).unwrap()
 
     m.cols = 4
-    print(gemv(NoTrans, 1.0, m, dense(x[..]), 0.0, dense(y[..])).is_ok())
+    println(gemv(NoTrans, 1.0, m, dense(x[..]), 0.0, dense(y[..])).is_ok())
